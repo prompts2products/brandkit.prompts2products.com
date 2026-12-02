@@ -119,7 +119,7 @@
 <script>
 window.P2P_GA="__GA_MEASUREMENT_ID__";
 window.P2P_CLARITY="__CLARITY_PROJECT_ID__";
-(function(){
+window.P2P_LOAD_ANALYTICS=(function(){
   var ga=window.P2P_GA;
   if(ga&&ga.indexOf("__")!==0){
     var t=document.createElement("script");
@@ -135,7 +135,7 @@ window.P2P_CLARITY="__CLARITY_PROJECT_ID__";
     t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",cl);
   }
-})();
+});
 /* one helper so the rest of the page can log without caring if analytics is on */
 function track(name,params){ try{ if(window.gtag) gtag("event",name,params||{}) }catch(e){} }
 </script>
@@ -795,7 +795,7 @@ table.tbl th{font-family:var(--font-mono); font-size:11px; letter-spacing:.14em;
       <span style="white-space:nowrap">&middot; a brand kit in five questions</span>
       <span class="foot-by">Built by Aisha &middot; a tool by <a href="#home">Prompts2Products</a></span>
     </div>
-    <span class="foot-right" style="margin-left:auto">Runs in your browser. Nothing is sent anywhere unless you ask for AI name ideas.</span>
+    <span class="foot-right" style="margin-left:auto">Runs in your browser. Nothing is sent anywhere unless you ask for AI name ideas. <button type="button" onclick="window.P2P_OPEN_CONSENT&&P2P_OPEN_CONSENT()" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer">Cookie settings</button></span>
   </div>
 </div>
 </div>
@@ -2534,5 +2534,32 @@ window.addEventListener("beforeprint",()=>{ if(kit) buildDoc(); });
      which is why it sits here rather than in the build-time secret injection
      used for GA and Clarity. Privacy-first, no cookies, nothing to consent to. -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e5838049944f486b8ab9cd656a2d399a"}'></script>
+<!-- Cookie consent: analytics load only after Accept (Quebec Law 25, GDPR, UK GDPR). -->
+<script>
+(function(){
+  var KEY="p2p-consent", loaded=false;
+  function get(){ try{ return localStorage.getItem(KEY) }catch(e){ return null } }
+  function put(v){ try{ localStorage.setItem(KEY,v) }catch(e){} }
+  function load(){ if(loaded) return; loaded=true; if(typeof window.P2P_LOAD_ANALYTICS==="function") window.P2P_LOAD_ANALYTICS() }
+  function close(){ var b=document.getElementById("p2p-consent"); if(b) b.remove() }
+  function decide(v){ var was=get(); put(v); close(); if(v==="granted") load(); else if(was==="granted") location.reload() }
+  function show(){
+    if(document.getElementById("p2p-consent")) return;
+    var d=document.createElement("div");
+    d.id="p2p-consent"; d.setAttribute("role","dialog"); d.setAttribute("aria-labelledby","p2p-consent-t");
+    d.style.cssText="position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:520px;margin:0 auto;background:#fff;color:#0d0d0d;border:1px solid #d4cfc1;border-radius:20px;padding:18px 20px;box-shadow:0 12px 40px rgba(13,13,13,.16);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;text-align:left";
+    d.innerHTML='<p id="p2p-consent-t" style="margin:0 0 4px;font-weight:700;font-size:16px">Can we count visits?</p>'+
+      '<p style="margin:0 0 14px">We use Google Analytics and Microsoft Clarity to see how people use this tool. They only run if you say yes. <a href="https://prompts2products.com/privacy-policy#pv-cookies" target="_blank" rel="noopener" style="color:#734d98;font-weight:600">Privacy policy</a></p>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
+      '<button type="button" data-v="granted" style="font:inherit;font-weight:700;padding:10px 22px;min-width:110px;border-radius:999px;cursor:pointer;background:#734d98;color:#fff;border:2px solid #734d98">Accept</button>'+
+      '<button type="button" data-v="denied" style="font:inherit;font-weight:700;padding:10px 22px;min-width:110px;border-radius:999px;cursor:pointer;background:#fff;color:#0d0d0d;border:2px solid #0d0d0d">Reject</button></div>';
+    d.addEventListener("click",function(e){ var v=e.target.getAttribute&&e.target.getAttribute("data-v"); if(v) decide(v) });
+    document.body.appendChild(d);
+  }
+  window.P2P_OPEN_CONSENT=show;
+  function init(){ var c=get(); if(c==="granted") load(); else if(c!=="denied") show() }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+})();
+</script>
 </body>
 </html>
