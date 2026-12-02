@@ -2,6 +2,15 @@
 
 All notable changes to BrandKit are documented here.
 
+## [1.5.4] - 2026-12-02
+
+### Added
+- Cookie consent banner. GA4 and Clarity load only after Accept, Reject is the same size, and Cookie settings in the footer reopens it.
+
+### Fixed
+- `/api/names` failed with `AiError 5028`: Cloudflare deprecated `@cf/meta/llama-3.1-8b-instruct-fp8` on 2026-11-20. Now `@cf/meta/llama-4-scout-17b-16e-instruct`.
+- Pushes to `main` were not deploying through Workers Builds. Deployed by hand with `npx wrangler deploy`. Check the Workers Builds connection in the Cloudflare dashboard.
+
 ## [1.5.3] - 2026-09-18
 
 ### Added

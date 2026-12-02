@@ -12,7 +12,7 @@
  * Everything else about BrandKit still runs in the visitor's browser.
  */
 
-const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
+const MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 
 /**
  * There is no API key anywhere in this project. Workers AI is reached
